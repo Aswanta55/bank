@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body onload="loadUser()" class="bg-light">
+
+<div class="container mt-4">
+  <h2 class="text-center" id="welcome"></h2>
+<nav class="navbar navbar-expand-lg navbar-blue text-bg-secondary fixed-top">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="#"> <img src="https://thumbs.dreamstime.com/b/bank-logo-global-network-representation-365610104.jpg" alt=""  height="40" width="40">  Bank Of Baroda</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    </div>
+</nav>
+  <div class="row mt-4">
+
+    <div class="col-md-6">
+      <div class="card p-3">
+        <h4>Deposit</h4>
+        <input type="number" id="depositAmount" class="form-control mb-2" placeholder="Enter Amount">
+        <input type="password" id="depositPass" class="form-control mb-2" placeholder="Enter Password">
+        <button class="btn btn-secondary w-100" onclick="deposit()">Deposit</button>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card p-3">
+        <h4>Withdraw</h4>
+        <input type="number" id="withdrawAmount" class="form-control mb-2" placeholder="Enter Amount">
+        <input type="password" id="withdrawPass" class="form-control mb-2" placeholder="Enter Password">
+        <button class="btn btn-secondary w-100" onclick="withdraw()">Withdraw</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-center mt-4">
+    <h3>Balance: ₹<span id="balance"></span></h3>
+    <button class="btn btn-secondary mt-2" onclick="logout()">Logout</button>
+  </div>
+
+  <div class="mt-4">
+    <h4>Transaction History</h4>
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Type</th>
+          <th>Amount</th>
+          <th>Balance</th>
+        </tr>
+      </thead>
+      <tbody id="history"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+let user;
+
+function loadUser() {
+    let email = sessionStorage.getItem("loggedInUser");
+    if (!email) {
+        window.location.href = "login.html";
+        return;
+    }
+    user = JSON.parse(localStorage.getItem(email));
+    document.getElementById("welcome").innerText = "Welcome " + user.name;
+    document.getElementById("balance").innerText = user.balance;
+    showHistory();
+}
+
+function deposit() {
+    let amount = Number(document.getElementById("depositAmount").value);
+    let pass = document.getElementById("depositPass").value;
+    if (pass === user.password && amount > 0) {
+        user.balance += amount;
+        user.history.push({date:new Date().toLocaleString(), type:"Deposit", amount:amount, balance:user.balance});
+        saveUser();
+        alert("Deposit Successful!");
+    } else {
+        alert("Invalid Password or Amount");
+    }
+
+    
+}
+
+function withdraw() {
+    let amount = Number(document.getElementById("withdrawAmount").value);
+    let pass = document.getElementById("withdrawPass").value;
+    if (pass === user.password && amount > 0 && amount <= user.balance) {
+        user.balance -= amount;
+        user.history.push({date:new Date().toLocaleString(), type:"Withdraw", amount:amount, balance:user.balance});
+        saveUser();
+        alert("Withdrawal Successful!");
+    } else {
+        alert("Invalid Password or Insufficient Balance");
+    }
+    
+}
+
+function saveUser() {
+    localStorage.setItem(user.email, JSON.stringify(user));
+    document.getElementById("balance").innerText = user.balance;
+    showHistory();
+}
+
+function showHistory() {
+    let tbody = document.getElementById("history");
+    tbody.innerHTML = "";
+    user.history.forEach(tx => {
+        let row = `<tr>
+            <td>${tx.date}</td>
+            <td>${tx.type}</td>
+            <td>₹${tx.amount}</td>
+            <td>₹${tx.balance}</td>
+        </tr>`;
+        tbody.innerHTML += row;
+    });
+}
+
+function logout() {
+    sessionStorage.removeItem("loggedInUser");
+    window.location.href = "login.html";
+}
+</script>
+
+</body>
+</html>
